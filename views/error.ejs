@@ -1,7 +1,19 @@
 <% layout("/layouts/boilerplate") %>
 
-<div class="row">
-<div class="alert alert-danger col-6" role="alert">
- <h4><%=msg %></h4>
-</div>
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-md-7 text-center">
+      <div class="empty-state-card p-5">
+        <div class="empty-state-icon text-danger mb-3">
+          <i class="fa-solid fa-circle-exclamation"></i>
+        </div>
+        <h2 class="fw-bold mb-2">Error <%= typeof statusCode !== 'undefined' ? statusCode : 500 %></h2>
+        <p class="text-muted mb-4"><%= msg %></p>
+        <div class="d-flex justify-content-center gap-2">
+          <a href="/listings" class="btn btn-brand">Back to Listings</a>
+          <a href="javascript:history.back()" class="btn btn-outline-dark">Go Back</a>
+        </div>
+      </div>
+    </div>
+  </div>
 </div>

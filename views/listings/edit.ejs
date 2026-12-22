@@ -1,60 +1,130 @@
 <% layout("/layouts/boilerplate") %>
 
-<body>
-    <h3 ml-2>Edit your Listing </h3>
-   <div class="row mt-3">
-        <div class="col-8 offset-2" >
-    <form method="POST" action="/listings/<%=listing._id%>?_method=PUT"  novalidate class="needs-validation" >
-    <div class="mb-3">
-        <label   for="title"  class="form-label">Enter title:- </label>
-      <input   id="title"  name="listing[title]" value="<%=listing.title%>" type="text" class="form-control" required> 
-      <div class="valid-feedback">Title Looks good</div>
+<div class="container py-4">
+  <div class="row justify-content-center">
+    <div class="col-lg-8">
+      <div class="card border-0 shadow-sm rounded-4 p-4">
+        <h3 class="fw-bold mb-1">Edit Listing</h3>
+        <p class="text-muted small mb-4">Update details for <%= listing.title %></p>
+
+        <form
+          method="POST"
+          action="/listings/<%= listing._id %>?_method=PUT"
+          novalidate
+          class="needs-validation"
+        >
+          <div class="mb-3">
+            <label for="title" class="form-label fw-medium">Listing Title</label>
+            <input
+              id="title"
+              name="listing[title]"
+              value="<%= listing.title %>"
+              type="text"
+              class="form-control"
+              required
+              minlength="2"
+            >
+            <div class="invalid-feedback">Title is required.</div>
+          </div>
+
+          <div class="mb-3">
+            <label for="description" class="form-label fw-medium">Description</label>
+            <textarea
+              id="description"
+              class="form-control"
+              name="listing[description]"
+              rows="3"
+              required
+              minlength="5"
+            ><%= listing.description %></textarea>
+            <div class="invalid-feedback">Description is required.</div>
+          </div>
+
+          <div class="mb-3">
+            <label for="image" class="form-label fw-medium">Image URL</label>
+            <input
+              id="image"
+              class="form-control"
+              name="listing[image]"
+              value="<%= listing.image %>"
+              type="url"
+            >
+          </div>
+
+          <div class="row g-3 mb-3">
+            <div class="col-md-4">
+              <label for="price" class="form-label fw-medium">Price per Night (&#8377;)</label>
+              <input
+                id="price"
+                class="form-control"
+                name="listing[price]"
+                value="<%= listing.price %>"
+                type="number"
+                min="0"
+                required
+              >
+              <div class="invalid-feedback">Enter a valid price.</div>
+            </div>
+
+            <div class="col-md-4">
+              <label for="category" class="form-label fw-medium">Category</label>
+              <select id="category" name="listing[category]" class="form-select" required>
+                <% for (const cat of categories) { %>
+                  <option value="<%= cat %>" <%= (listing.category || 'Trending') === cat ? 'selected' : '' %>><%= cat %></option>
+                <% } %>
+              </select>
+            </div>
+
+            <div class="col-md-4">
+              <label for="maxGuests" class="form-label fw-medium">Max Guests</label>
+              <input
+                id="maxGuests"
+                name="listing[maxGuests]"
+                type="number"
+                min="1"
+                max="20"
+                value="<%= listing.maxGuests || 4 %>"
+                class="form-control"
+                required
+              >
+              <div class="invalid-feedback">Enter guest capacity (1 to 20).</div>
+            </div>
+          </div>
+
+          <div class="row g-3 mb-4">
+            <div class="col-md-6">
+              <label for="location" class="form-label fw-medium">City / Location</label>
+              <input
+                id="location"
+                name="listing[location]"
+                class="form-control"
+                value="<%= listing.location %>"
+                type="text"
+                required
+              >
+              <div class="invalid-feedback">Location is required.</div>
+            </div>
+
+            <div class="col-md-6">
+              <label for="country" class="form-label fw-medium">Country</label>
+              <input
+                id="country"
+                class="form-control"
+                name="listing[country]"
+                value="<%= listing.country %>"
+                type="text"
+                required
+              >
+              <div class="invalid-feedback">Country is required.</div>
+            </div>
+          </div>
+
+          <div class="d-flex gap-2">
+            <button class="btn btn-brand px-4">Save Changes</button>
+            <a href="/listings/<%= listing._id %>" class="btn btn-outline-secondary">Cancel</a>
+          </div>
+        </form>
+      </div>
     </div>
-  
-    <div class="mb-3">
-          <label  for="description" class="form-label">Enter te description :- </label>
-      <input  id="description" class="form-control"  name="listing[description]"  value="<%=listing.description%>" type="text" required>
-    
-    </div>
-     
-    <div class="mb-3">
-        <label for="image" class="form-label">Enter image url :- </label>
-      <input id="image" class="form-control" name="listing[image]"  value="<%=listing.image%>" type="text" required>
-    </div>
-     
-   <div class="row">
-     <div class="mb-3 col-md-4">
-           <label  for="price" class="form-label">Enter Price:- </label>
-         <input id="price" class="form-control"  name="listing[price]"  value="<%=listing.price%>" type="number" required>
-       <div class="in-valid-feedback">
-        Enter a valid price</div>
-   </div>
-    </div>
-      
-       <div  class="mb-3 col-md-8"> 
-       <label for="country" class="mb-3">Enter country:- </label>
-     <input  id="countr"  class="form-control" name="listing[country]"  value="<%=listing.country%>"type=" text" required>
-     <div class="in-valid-feedback">country name should be valid </div>
-    </div>
-   </div>
-    
-   
-    <div>
-          <label for="location" class="form-label">Enter Locations:- </label>
-        <input  id="location" name="listing[location]"  class="form-control" value="<%=listing.location%>" type=" text" required>
-   <div class="in-valid-feedback">Location should be valid </div>
-    </div>
-   <br>
-    
-     
-  
-       
-     
-     <button class="btn btn-danger edit-btn mt-3">Edit</button>
-     <br><br>
-    </form>
-    </div>
-    </div>
-    <script>js/script.js</script>
-</body>
-</html>
+  </div>
+</div>

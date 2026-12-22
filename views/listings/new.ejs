@@ -1,56 +1,127 @@
 <% layout("/layouts/boilerplate") %>
-<body>
-    
-    <div class="row">
-        <div class="col-8 offset-2" >
-           <h3>Create new Listing </h3>
-    <form method="POST" action="/listings" class="  needs-validation" novalidate  >
-     <div class="mb-3">
-        <label for="title" class="form-label"  >Enter title:- </label>
-     <input   id="title"  name="listing[title]" placeholder="enter title" type="text" class="form-control" required  >
-     <div class="valid-feedback">Title Looks good</div>
-   </div>
-     <div class="mb-3">
-      <label   for="descriotion" class="form-label"  >Enter description :- </label>
-     <input  id="description" name="listing[description]" placeholder="enter description " type="text" class="form-control" required>
-     </div>
 
-     <div class="mb-3">
-      <label for="image" class="form-label"  >Enter image url :- </label>
-     <input id="image"  name="listing[image]" placeholder="enter image" type="text" class="form-control" required   >
-     </div>
-     
-     <div class="row" >
-         <div class="mb-3 col-md-4"  >
-   <label for="price" class="form-label">Enter Price:- </label>
-     <input  id="price"  name="listing[price]" placeholder="entet price"   class="form-control" required >
-   <div class="in-valid-feedback">Enter a valid price</div>
-   </div>
-       
-  <div class="mb-3   col-md-8" >
-     <label for="country" class="form-label" >Enter country:- </label>
-     <input  id="country" name="listing[country]" placeholder="enter country" type=" text"  class="form-control" required > 
-     <div class="in-valid-feedback">country name should be valid </div>
-   </div>
+<div class="container py-4">
+  <div class="row justify-content-center">
+    <div class="col-lg-8">
+      <div class="card border-0 shadow-sm rounded-4 p-4">
+        <h3 class="fw-bold mb-1">Create New Listing</h3>
+        <p class="text-muted small mb-4">Share your property with travelers on WanderLust</p>
 
-     </div>
-     
- 
-     <div class="mb-3">
-           <label for="location" class="form-label">Enter Location:- </label>
-     <input   id="location"  name="listing[location]" placeholder="enter Location" type=" text"  class="form-control" required >
-        <div class="in-valid-feedback">Location should be valid </div>
-     </div>
-   
-    
-        
-     <br>
-     <button class="btn btn-danger">Add</button>
-     <br><br>
-    </form>
-    
+        <form method="POST" action="/listings" class="needs-validation" novalidate>
+          <div class="mb-3">
+            <label for="title" class="form-label fw-medium">Listing Title</label>
+            <input
+              id="title"
+              name="listing[title]"
+              placeholder="e.g., Cozy Beachfront Cottage"
+              type="text"
+              class="form-control"
+              required
+              minlength="2"
+            >
+            <div class="invalid-feedback">Please enter a title (at least 2 characters).</div>
+          </div>
+
+          <div class="mb-3">
+            <label for="description" class="form-label fw-medium">Description</label>
+            <textarea
+              id="description"
+              name="listing[description]"
+              rows="3"
+              placeholder="Describe the space, amenities, and neighborhood..."
+              class="form-control"
+              required
+              minlength="5"
+            ></textarea>
+            <div class="invalid-feedback">Please enter a description (at least 5 characters).</div>
+          </div>
+
+          <div class="mb-3">
+            <label for="image" class="form-label fw-medium">Image URL</label>
+            <input
+              id="image"
+              name="listing[image]"
+              placeholder="https://images.unsplash.com/..."
+              type="url"
+              class="form-control"
+            >
+            <div class="form-text">Leave blank to use a default scenic cover image, or paste a valid image URL.</div>
+          </div>
+
+          <div class="row g-3 mb-3">
+            <div class="col-md-4">
+              <label for="price" class="form-label fw-medium">Price per Night (&#8377;)</label>
+              <input
+                id="price"
+                name="listing[price]"
+                placeholder="1500"
+                type="number"
+                min="0"
+                class="form-control"
+                required
+              >
+              <div class="invalid-feedback">Enter a valid price (0 or more).</div>
+            </div>
+
+            <div class="col-md-4">
+              <label for="category" class="form-label fw-medium">Category</label>
+              <select id="category" name="listing[category]" class="form-select" required>
+                <% for (const cat of categories) { %>
+                  <option value="<%= cat %>"><%= cat %></option>
+                <% } %>
+              </select>
+            </div>
+
+            <div class="col-md-4">
+              <label for="maxGuests" class="form-label fw-medium">Max Guests</label>
+              <input
+                id="maxGuests"
+                name="listing[maxGuests]"
+                type="number"
+                min="1"
+                max="20"
+                value="4"
+                class="form-control"
+                required
+              >
+              <div class="invalid-feedback">Enter guest capacity (1 to 20).</div>
+            </div>
+          </div>
+
+          <div class="row g-3 mb-4">
+            <div class="col-md-6">
+              <label for="location" class="form-label fw-medium">City / Location</label>
+              <input
+                id="location"
+                name="listing[location]"
+                placeholder="e.g., Goa"
+                type="text"
+                class="form-control"
+                required
+              >
+              <div class="invalid-feedback">Location is required.</div>
+            </div>
+
+            <div class="col-md-6">
+              <label for="country" class="form-label fw-medium">Country</label>
+              <input
+                id="country"
+                name="listing[country]"
+                placeholder="e.g., India"
+                type="text"
+                class="form-control"
+                required
+              >
+              <div class="invalid-feedback">Country is required.</div>
+            </div>
+          </div>
+
+          <div class="d-flex gap-2">
+            <button class="btn btn-brand px-4">Publish Listing</button>
+            <a href="/listings" class="btn btn-outline-secondary">Cancel</a>
+          </div>
+        </form>
+      </div>
     </div>
-    </div>
-    
-</body>
-</html>
+  </div>
+</div>

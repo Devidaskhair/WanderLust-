@@ -1,0 +1,135 @@
+<% layout("/layouts/boilerplate") %>
+
+<div class="container py-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div>
+      <h2 class="fw-bold mb-1">My Bookings</h2>
+      <p class="text-muted mb-0">Track host confirmations, upcoming trips, past stays, and cancellations</p>
+    </div>
+    <a href="/listings" class="btn btn-brand">
+      <i class="fa-solid fa-compass me-1"></i> Explore Stays
+    </a>
+  </div>
+
+  <!-- Status filter pills -->
+  <ul class="nav nav-pills gap-2 mb-4">
+    <% const statuses = ["All", "Pending", "Confirmed", "Completed", "Rejected", "Cancelled"]; %>
+    <% for (const st of statuses) { %>
+      <li class="nav-item">
+        <a
+          class="nav-link <%= activeStatus === st ? 'active bg-dark text-white' : 'bg-light text-dark border' %>"
+          href="<%= st === 'All' ? '/bookings' : '/bookings?status=' + st %>"
+        >
+          <%= st %>
+        </a>
+      </li>
+    <% } %>
+  </ul>
+
+  <% if (!bookings || bookings.length === 0) { %>
+    <div class="empty-state-card text-center py-5 px-3">
+      <div class="empty-state-icon mb-3">
+        <i class="fa-regular fa-calendar-xmark"></i>
+      </div>
+      <h4 class="fw-semibold">You have no bookings yet</h4>
+      <p class="text-muted mb-4">
+        <%= activeStatus === 'All'
+          ? "Ready to plan your next trip? Browse curated stays around the world."
+          : `No ${activeStatus.toLowerCase()} bookings found.` %>
+      </p>
+      <a href="/listings" class="btn btn-brand">Browse Listings</a>
+    </div>
+  <% } else { %>
+    <div class="row g-4">
+      <% for (const booking of bookings) { %>
+        <% const listing = booking.listing; %>
+        <% const statusBadge =
+          booking.status === 'Confirmed' ? 'bg-success-subtle text-success border border-success-subtle' :
+          booking.status === 'Pending' ? 'bg-warning-subtle text-warning-emphasis border border-warning-subtle' :
+          booking.status === 'Rejected' ? 'bg-dark-subtle text-dark border border-secondary-subtle' :
+          booking.status === 'Cancelled' ? 'bg-danger-subtle text-danger border border-danger-subtle' :
+          'bg-secondary-subtle text-secondary border border-secondary-subtle'; %>
+        <div class="col-md-6 col-lg-4">
+          <div class="card booking-card h-100 shadow-sm border-0 rounded-4 overflow-hidden">
+            <% if (listing) { %>
+              <img
+                src="<%= listing.image %>"
+                class="card-img-top"
+                alt="<%= listing.title %>"
+                style="height: 190px; object-fit: cover;"
+              >
+            <% } else { %>
+              <div class="bg-light d-flex align-items-center justify-content-center" style="height: 190px;">
+                <span class="text-muted">Listing unavailable</span>
+              </div>
+            <% } %>
+
+            <div class="card-body p-3 d-flex flex-column">
+              <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                <span class="badge rounded-pill px-3 py-2 <%= statusBadge %>">
+                  <%= booking.status === 'Pending' ? 'Pending Host Confirmation' : booking.status %>
+                </span>
+                <small class="text-muted">
+                  <%= booking.nights %> night<%= booking.nights > 1 ? 's' : '' %>
+                </small>
+              </div>
+
+              <h5 class="card-title fw-semibold mb-1">
+                <% if (listing) { %>
+                  <a href="/listings/<%= listing._id %>" class="text-decoration-none text-dark">
+                    <%= listing.title %>
+                  </a>
+                <% } else { %>
+                  Removed Listing
+                <% } %>
+              </h5>
+
+              <% if (listing) { %>
+                <p class="text-muted small mb-3">
+                  <i class="fa-solid fa-location-dot me-1 text-danger"></i>
+                  <%= listing.location %>, <%= listing.country %>
+                </p>
+              <% } %>
+
+              <div class="bg-light rounded-3 p-2 px-3 mb-3 small">
+                <div class="d-flex justify-content-between mb-1">
+                  <span class="text-muted">Check-in</span>
+                  <span class="fw-medium"><%= new Date(booking.checkIn).toISOString().slice(0, 10) %></span>
+                </div>
+                <div class="d-flex justify-content-between mb-1">
+                  <span class="text-muted">Check-out</span>
+                  <span class="fw-medium"><%= new Date(booking.checkOut).toISOString().slice(0, 10) %></span>
+                </div>
+                <div class="d-flex justify-content-between mb-1">
+                  <span class="text-muted">Guests</span>
+                  <span class="fw-medium"><%= booking.guests %></span>
+                </div>
+                <div class="d-flex justify-content-between pt-1 border-top mt-1">
+                  <span class="fw-semibold">Total Price</span>
+                  <span class="fw-bold text-dark">&#8377;<%= booking.totalPrice.toLocaleString("en-IN") %></span>
+                </div>
+              </div>
+
+              <div class="mt-auto d-flex gap-2">
+                <a href="/bookings/<%= booking._id %>" class="btn btn-outline-dark btn-sm flex-grow-1">
+                  View Details
+                </a>
+                <% if (booking.status === 'Pending' || booking.status === 'Confirmed') { %>
+                  <form
+                    method="POST"
+                    action="/bookings/<%= booking._id %>/cancel?_method=PATCH"
+                    onsubmit="return confirm('Are you sure you want to cancel this booking?');"
+                  >
+                    <button type="submit" class="btn btn-outline-danger btn-sm">
+                      Cancel
+                    </button>
+                  </form>
+                <% } %>
+              </div>
+            </div>
+          </div>
+        </div>
+      <% } %>
+    </div>
+  <% } %>
+</div>

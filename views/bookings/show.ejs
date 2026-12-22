@@ -1,0 +1,163 @@
+<% layout("/layouts/boilerplate") %>
+
+<%
+  const listing = booking.listing;
+  const statusBadge =
+    booking.status === 'Confirmed' ? 'bg-success-subtle text-success border border-success-subtle' :
+    booking.status === 'Pending' ? 'bg-warning-subtle text-warning-emphasis border border-warning-subtle' :
+    booking.status === 'Rejected' ? 'bg-dark-subtle text-dark border border-secondary-subtle' :
+    booking.status === 'Cancelled' ? 'bg-danger-subtle text-danger border border-danger-subtle' :
+    'bg-secondary-subtle text-secondary border border-secondary-subtle';
+%>
+
+<div class="container py-4">
+  <div class="row justify-content-center">
+    <div class="col-lg-8">
+      <div class="mb-3">
+        <a href="<%= isHost && !isGuest ? '/dashboard/host' : '/bookings' %>" class="text-decoration-none text-muted">
+          <i class="fa-solid fa-arrow-left me-1"></i>
+          Back to <%= isHost && !isGuest ? 'Host Dashboard' : 'My Bookings' %>
+        </a>
+      </div>
+
+      <% if (booking.status === 'Pending') { %>
+        <div class="alert alert-warning rounded-4 border-0 shadow-sm mb-3">
+          <i class="fa-regular fa-clock me-2"></i>
+          <% if (isHost) { %>
+            <strong>Action needed:</strong> This booking request is waiting for your confirmation.
+          <% } else { %>
+            <strong>Pending Host Confirmation:</strong> Your booking request has been sent to the host. Your dates will be locked once the host confirms.
+          <% } %>
+        </div>
+      <% } %>
+
+      <div class="card shadow-sm border-0 rounded-4 overflow-hidden">
+        <% if (listing) { %>
+          <img
+            src="<%= listing.image %>"
+            alt="<%= listing.title %>"
+            class="w-100"
+            style="height: 280px; object-fit: cover;"
+          >
+        <% } %>
+
+        <div class="card-body p-4">
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <div>
+              <span class="badge rounded-pill px-3 py-2 <%= statusBadge %> mb-2">
+                <%= booking.status === 'Pending' ? 'Pending Host Confirmation' : booking.status %>
+              </span>
+              <h3 class="fw-bold mb-1">
+                <%= listing ? listing.title : 'Listing Unavailable' %>
+              </h3>
+              <% if (listing) { %>
+                <p class="text-muted mb-0">
+                  <i class="fa-solid fa-location-dot text-danger me-1"></i>
+                  <%= listing.location %>, <%= listing.country %>
+                </p>
+              <% } %>
+            </div>
+            <div class="text-md-end">
+              <small class="text-muted d-block">Booking ID</small>
+              <code class="small"><%= booking._id %></code>
+            </div>
+          </div>
+
+          <hr>
+
+          <div class="row g-3 my-2">
+            <div class="col-sm-6 col-md-3">
+              <div class="p-3 bg-light rounded-3 h-100">
+                <small class="text-muted d-block">Check-in</small>
+                <span class="fw-semibold"><%= new Date(booking.checkIn).toISOString().slice(0, 10) %></span>
+              </div>
+            </div>
+            <div class="col-sm-6 col-md-3">
+              <div class="p-3 bg-light rounded-3 h-100">
+                <small class="text-muted d-block">Check-out</small>
+                <span class="fw-semibold"><%= new Date(booking.checkOut).toISOString().slice(0, 10) %></span>
+              </div>
+            </div>
+            <div class="col-sm-6 col-md-3">
+              <div class="p-3 bg-light rounded-3 h-100">
+                <small class="text-muted d-block">Guests</small>
+                <span class="fw-semibold"><%= booking.guests %> guest<%= booking.guests > 1 ? 's' : '' %></span>
+              </div>
+            </div>
+            <div class="col-sm-6 col-md-3">
+              <div class="p-3 bg-light rounded-3 h-100">
+                <small class="text-muted d-block">Duration</small>
+                <span class="fw-semibold"><%= booking.nights %> night<%= booking.nights > 1 ? 's' : '' %></span>
+              </div>
+            </div>
+          </div>
+
+          <div class="p-3 border rounded-3 mt-4 bg-white">
+            <h6 class="fw-bold mb-3">Price Breakdown</h6>
+            <div class="d-flex justify-content-between mb-2">
+              <span class="text-muted">
+                &#8377;<%= booking.pricePerNight.toLocaleString("en-IN") %> &times; <%= booking.nights %> night<%= booking.nights > 1 ? 's' : '' %>
+              </span>
+              <span>&#8377;<%= booking.totalPrice.toLocaleString("en-IN") %></span>
+            </div>
+            <div class="d-flex justify-content-between pt-2 border-top fw-bold fs-5">
+              <span>Total Amount</span>
+              <span>&#8377;<%= booking.totalPrice.toLocaleString("en-IN") %></span>
+            </div>
+          </div>
+
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mt-4 pt-3 border-top">
+            <div class="small text-muted">
+              <% if (listing && listing.owner) { %>
+                <span>Host: <strong><%= listing.owner.username %></strong></span>
+              <% } %>
+              <% if (isHost && booking.user) { %>
+                <span class="ms-3">Guest: <strong><%= booking.user.username %></strong></span>
+              <% } %>
+              <span class="d-block mt-1">
+                Requested on <%= new Date(booking.createdAt).toLocaleDateString("en-IN", { year: "numeric", month: "short", day: "numeric" }) %>
+              </span>
+            </div>
+
+            <div class="d-flex flex-wrap gap-2">
+              <% if (listing) { %>
+                <a href="/listings/<%= listing._id %>" class="btn btn-outline-dark">
+                  View Property
+                </a>
+              <% } %>
+
+              <% if (isHost && booking.status === 'Pending') { %>
+                <form method="POST" action="/bookings/<%= booking._id %>/confirm?from=detail&_method=PATCH">
+                  <button type="submit" class="btn btn-success">
+                    <i class="fa-solid fa-check me-1"></i>Confirm Booking
+                  </button>
+                </form>
+                <form
+                  method="POST"
+                  action="/bookings/<%= booking._id %>/reject?from=detail&_method=PATCH"
+                  onsubmit="return confirm('Decline this booking request?');"
+                >
+                  <button type="submit" class="btn btn-outline-danger">
+                    <i class="fa-solid fa-xmark me-1"></i>Decline
+                  </button>
+                </form>
+              <% } %>
+
+              <% if (isGuest && (booking.status === 'Pending' || booking.status === 'Confirmed')) { %>
+                <form
+                  method="POST"
+                  action="/bookings/<%= booking._id %>/cancel?from=detail&_method=PATCH"
+                  onsubmit="return confirm('Are you sure you want to cancel this booking?');"
+                >
+                  <button type="submit" class="btn btn-danger">
+                    Cancel Booking
+                  </button>
+                </form>
+              <% } %>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,34 +1,220 @@
 <% layout("/layouts/boilerplate") %>
-<%=success%>
-<body>
-    <div class="container py-3 px-4">
-    <h3>All Listings</h3>
-    <!-- <form method="GET" action="/listings/new">
-        <button>Create new Listing</button>
-        <br><br>
-    </form> -->
 
+<%
+  const categoryIcons = {
+    Trending: "fa-fire",
+    Rooms: "fa-bed",
+    Beach: "fa-umbrella-beach",
+    Mountains: "fa-mountain-sun",
+    Cities: "fa-city",
+    Luxury: "fa-gem",
+    Camping: "fa-campground"
+  };
 
-    <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-lg-3 g-3">
-        <% for(let listing of allListings){%>
-            <div class="col">
-                <a href="/listings/<%=listing._id %>" class="listing-link">
-                    <div class="card listing-card h-100">
-                        <img src="<%=listing.image %>" class="card-img-top" alt="<%=listing.title %>" style="height: 20rem;">
-                        <div class="card-body">
-                            <h5 class="card-title"><%=listing.title %></h5>
-                            <p class="card-text"><%= listing.price.toLocaleString("en-IN") %> /night</p>
-                        </div>
-                    </div>
-                </a>
+  const hasActiveFilters = Boolean(
+    filters.q || filters.category || filters.minPrice || filters.maxPrice || filters.guests || filters.minRating || (filters.sort && filters.sort !== "newest")
+  );
+%>
+
+<div class="container py-3">
+  <!-- Category Filter Strip -->
+  <div class="category-bar d-flex align-items-center gap-3 overflow-auto pb-2 mb-3">
+    <a
+      href="/listings<%= filters.q ? '?q=' + encodeURIComponent(filters.q) : '' %>"
+      class="category-pill <%= !filters.category ? 'active' : '' %>"
+    >
+      <i class="fa-solid fa-border-all"></i>
+      <span>All</span>
+    </a>
+    <% for (const cat of categories) { %>
+      <a
+        href="/listings?category=<%= encodeURIComponent(cat) %><%= filters.q ? '&q=' + encodeURIComponent(filters.q) : '' %>"
+        class="category-pill <%= filters.category === cat ? 'active' : '' %>"
+      >
+        <i class="fa-solid <%= categoryIcons[cat] || 'fa-tag' %>"></i>
+        <span><%= cat %></span>
+      </a>
+    <% } %>
+  </div>
+
+  <!-- Search & Filter Bar -->
+  <form method="GET" action="/listings" class="filter-panel card border-0 shadow-sm rounded-4 p-3 mb-4">
+    <% if (filters.category) { %>
+      <input type="hidden" name="category" value="<%= filters.category %>">
+    <% } %>
+    <div class="row g-2 align-items-end">
+      <div class="col-12 col-md-3">
+        <label for="filter-q" class="form-label small text-muted mb-1">Destination or title</label>
+        <input
+          id="filter-q"
+          type="text"
+          name="q"
+          class="form-control form-control-sm"
+          placeholder="City, country, or stay..."
+          value="<%= filters.q %>"
+        >
+      </div>
+      <div class="col-6 col-md-2">
+        <label for="filter-min" class="form-label small text-muted mb-1">Min Price (&#8377;)</label>
+        <input
+          id="filter-min"
+          type="number"
+          name="minPrice"
+          min="0"
+          class="form-control form-control-sm"
+          placeholder="0"
+          value="<%= filters.minPrice %>"
+        >
+      </div>
+      <div class="col-6 col-md-2">
+        <label for="filter-max" class="form-label small text-muted mb-1">Max Price (&#8377;)</label>
+        <input
+          id="filter-max"
+          type="number"
+          name="maxPrice"
+          min="0"
+          class="form-control form-control-sm"
+          placeholder="Any"
+          value="<%= filters.maxPrice %>"
+        >
+      </div>
+      <div class="col-6 col-md-1">
+        <label for="filter-guests" class="form-label small text-muted mb-1">Guests</label>
+        <input
+          id="filter-guests"
+          type="number"
+          name="guests"
+          min="1"
+          max="20"
+          class="form-control form-control-sm"
+          placeholder="1+"
+          value="<%= filters.guests %>"
+        >
+      </div>
+      <div class="col-6 col-md-2">
+        <label for="filter-rating" class="form-label small text-muted mb-1">Min Rating</label>
+        <select id="filter-rating" name="minRating" class="form-select form-select-sm">
+          <option value="" <%= !filters.minRating ? 'selected' : '' %>>Any rating</option>
+          <option value="4" <%= filters.minRating === '4' ? 'selected' : '' %>>4+ stars</option>
+          <option value="3" <%= filters.minRating === '3' ? 'selected' : '' %>>3+ stars</option>
+        </select>
+      </div>
+      <div class="col-12 col-md-2 d-flex gap-2">
+        <button type="submit" class="btn btn-brand btn-sm flex-grow-1">
+          <i class="fa-solid fa-sliders me-1"></i> Filter
+        </button>
+        <% if (hasActiveFilters) { %>
+          <a href="/listings" class="btn btn-outline-secondary btn-sm" title="Reset filters">
+            Reset
+          </a>
+        <% } %>
+      </div>
+    </div>
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center mt-3 pt-2 border-top gap-2">
+      <div class="small text-muted">
+        Showing <strong><%= allListings.length %></strong> stay<%= allListings.length === 1 ? '' : 's' %>
+        <% if (filters.category) { %>
+          in <span class="badge bg-dark-subtle text-dark"><%= filters.category %></span>
+        <% } %>
+        <% if (filters.q) { %>
+          matching "<strong><%= filters.q %></strong>"
+        <% } %>
+      </div>
+
+      <div class="d-flex align-items-center gap-2">
+        <label for="filter-sort" class="small text-muted mb-0">Sort:</label>
+        <select
+          id="filter-sort"
+          name="sort"
+          class="form-select form-select-sm w-auto"
+          onchange="this.form.submit()"
+        >
+          <option value="newest" <%= filters.sort === 'newest' ? 'selected' : '' %>>Recommended</option>
+          <option value="price_asc" <%= filters.sort === 'price_asc' ? 'selected' : '' %>>Price: Low to High</option>
+          <option value="price_desc" <%= filters.sort === 'price_desc' ? 'selected' : '' %>>Price: High to Low</option>
+          <option value="rating_desc" <%= filters.sort === 'rating_desc' ? 'selected' : '' %>>Highest Rated</option>
+        </select>
+      </div>
+    </div>
+  </form>
+
+  <!-- Listings Grid or Empty State -->
+  <% if (allListings.length === 0) { %>
+    <div class="empty-state-card text-center py-5 px-3">
+      <div class="empty-state-icon mb-3">
+        <i class="fa-solid fa-magnifying-glass"></i>
+      </div>
+      <h4 class="fw-semibold">No listings found</h4>
+      <p class="text-muted mb-4">
+        Try adjusting your search keywords, price range, guest count, or category filter.
+      </p>
+      <a href="/listings" class="btn btn-brand">Show All Listings</a>
+    </div>
+  <% } else { %>
+    <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-4">
+      <% for (const listing of allListings) { %>
+        <% const isWishlisted = wishlistIds.includes(listing._id.toString()); %>
+        <div class="col">
+          <div class="card listing-card h-100 border-0 shadow-sm rounded-4 overflow-hidden">
+            <div class="position-relative overflow-hidden">
+              <a href="/listings/<%= listing._id %>" class="d-block">
+                <img
+                  src="<%= listing.image %>"
+                  class="card-img-top listing-thumb"
+                  alt="<%= listing.title %>"
+                  style="height: 230px; object-fit: cover;"
+                >
+              </a>
+              <span class="badge bg-dark bg-opacity-75 position-absolute top-0 start-0 m-3 rounded-pill px-3 py-2">
+                <%= listing.category || "Trending" %>
+              </span>
+              <form
+                method="POST"
+                action="/wishlist/<%= listing._id %>/toggle"
+                class="wishlist-form position-absolute top-0 end-0 m-2"
+                data-listing-id="<%= listing._id %>"
+              >
+                <button
+                  type="submit"
+                  class="wishlist-btn <%= isWishlisted ? 'active' : '' %>"
+                  title="<%= isWishlisted ? 'Remove from wishlist' : 'Save to wishlist' %>"
+                  aria-label="Toggle wishlist"
+                >
+                  <i class="fa-<%= isWishlisted ? 'solid' : 'regular' %> fa-heart"></i>
+                </button>
+              </form>
             </div>
-<%}%>
-    </div>
-    </div>
 
-<!-- 
-<% for(let listing of allListings){%>
-    <li><a href="/listings/<%=listing._id %>"><%=listing.title %></a></li>
-<%}%> -->
-</body>
-</html>
+            <a href="/listings/<%= listing._id %>" class="listing-link text-decoration-none text-dark p-3 d-flex flex-column flex-grow-1">
+              <div class="d-flex justify-content-between align-items-start gap-2 mb-1">
+                <h5 class="card-title fw-semibold mb-0 text-truncate"><%= listing.title %></h5>
+                <span class="rating-pill flex-shrink-0">
+                  <i class="fa-solid fa-star text-warning"></i>
+                  <% if (listing.reviewCount > 0) { %>
+                    <%= listing.avgRating %> <span class="text-muted">(<%= listing.reviewCount %>)</span>
+                  <% } else { %>
+                    New
+                  <% } %>
+                </span>
+              </div>
+              <p class="text-muted small mb-2">
+                <i class="fa-solid fa-location-dot me-1 text-danger"></i>
+                <%= listing.location %>, <%= listing.country %>
+              </p>
+              <div class="mt-auto pt-2 border-top d-flex justify-content-between align-items-center">
+                <span class="fw-bold fs-6">
+                  &#8377;<%= listing.price != null ? listing.price.toLocaleString("en-IN") : "N/A" %>
+                  <small class="fw-normal text-muted">/ night</small>
+                </span>
+                <small class="text-muted">
+                  <i class="fa-solid fa-user-group me-1"></i>Up to <%= listing.maxGuests || 4 %>
+                </small>
+              </div>
+            </a>
+          </div>
+        </div>
+      <% } %>
+    </div>
+  <% } %>
+</div>
