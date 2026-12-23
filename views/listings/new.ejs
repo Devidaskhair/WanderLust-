@@ -7,7 +7,7 @@
         <h3 class="fw-bold mb-1">Create New Listing</h3>
         <p class="text-muted small mb-4">Share your property with travelers on WanderLust</p>
 
-        <form method="POST" action="/listings" class="needs-validation" novalidate>
+        <form method="POST" action="/listings" enctype="multipart/form-data" class="needs-validation" novalidate>
           <div class="mb-3">
             <label for="title" class="form-label fw-medium">Listing Title</label>
             <input
@@ -37,15 +37,24 @@
           </div>
 
           <div class="mb-3">
-            <label for="image" class="form-label fw-medium">Image URL</label>
+            <label for="imageFile" class="form-label fw-medium">Listing image (from your device)</label>
+            <input
+              id="imageFile"
+              name="imageFile"
+              type="file"
+              accept="image/*"
+              class="form-control"
+            >
+          </div>
+          <div class="mb-3">
+            <label for="image" class="form-label fw-medium">Or image URL</label>
             <input
               id="image"
               name="listing[image]"
-              placeholder="https://images.unsplash.com/..."
               type="url"
               class="form-control"
             >
-            <div class="form-text">Leave blank to use a default scenic cover image, or paste a valid image URL.</div>
+            <div class="form-text">Choose a local image or enter an image URL. Uploaded files take priority.</div>
           </div>
 
           <div class="row g-3 mb-3">

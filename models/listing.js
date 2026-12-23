@@ -13,8 +13,7 @@ const CATEGORIES = [
   "Camping",
 ];
 
-const DEFAULT_IMAGE =
-  "https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=800&q=60";
+const DEFAULT_IMAGE = "/images/default-listing.svg";
 
 const listingSchema = new Schema({
   title: {

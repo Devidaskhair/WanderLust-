@@ -1,5 +1,8 @@
 const express = require("express");
 const router = express.Router();
+const multer = require("multer");
+const path = require("path");
+const fs = require("fs");
 const Listing = require("../models/listing.js");
 const Booking = require("../models/booking.js");
 const wrapAsync = require("../utils/wrapAsync.js");
@@ -13,6 +16,48 @@ const {
   getTodayUTC,
   computeListingRating,
 } = require("../utils/bookingHelpers.js");
+
+const uploadDirectory = path.join(__dirname, "..", "public", "uploads");
+fs.mkdirSync(uploadDirectory, { recursive: true });
+
+const upload = multer({
+  storage: multer.diskStorage({
+    destination: uploadDirectory,
+    filename: (req, file, cb) => {
+      const uniqueSuffix = `${Date.now()}-${Math.round(Math.random() * 1e9)}`;
+      cb(null, `${uniqueSuffix}${path.extname(file.originalname).toLowerCase()}`);
+    },
+  }),
+  fileFilter: (req, file, cb) => {
+    if (file.mimetype.startsWith("image/")) return cb(null, true);
+    cb(new Error("Only image files can be uploaded."));
+  },
+  limits: { fileSize: 5 * 1024 * 1024 },
+});
+
+function parseMultipartListing(req, res, next) {
+  if (!req.body) return next();
+
+  const listing = {};
+  for (const [key, value] of Object.entries(req.body)) {
+    const match = key.match(/^listing\[([^\]]+)\]$/);
+    if (match) listing[match[1]] = value;
+  }
+
+  if (Object.keys(listing).length > 0) req.body = { listing };
+  next();
+}
+
+function uploadedImagePath(req) {
+  return req.file ? `/uploads/${req.file.filename}` : null;
+}
+
+function removeUploadedImage(image) {
+  if (typeof image !== "string" || !image.startsWith("/uploads/")) return;
+  const filename = path.basename(image);
+  const filepath = path.join(uploadDirectory, filename);
+  if (fs.existsSync(filepath)) fs.unlinkSync(filepath);
+}
 
 function escapeRegex(str) {
   return String(str).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -177,9 +222,13 @@ router.get(
 router.post(
   "/",
   isLoggedIn,
+  upload.single("imageFile"),
+  parseMultipartListing,
   validateListing,
   wrapAsync(async (req, res) => {
     const listingData = new Listing(req.body.listing);
+    const uploadedImage = uploadedImagePath(req);
+    if (uploadedImage) listingData.image = uploadedImage;
     listingData.owner = req.user._id;
     await listingData.save();
     req.flash("success", "New listing created successfully!");
@@ -213,14 +262,24 @@ router.put(
   isLoggedIn,
   validateObjectId("id", "/listings"),
   isOwner,
+  upload.single("imageFile"),
+  parseMultipartListing,
   validateListing,
   wrapAsync(async (req, res) => {
     const { id } = req.params;
+    const existingListing = await Listing.findById(id).select("image");
+    const uploadedImage = uploadedImagePath(req);
+    if (uploadedImage) {
+      req.body.listing.image = uploadedImage;
+    }
     await Listing.findByIdAndUpdate(
       id,
       { ...req.body.listing },
       { runValidators: true }
     );
+    if (uploadedImage && existingListing && existingListing.image !== uploadedImage) {
+      removeUploadedImage(existingListing.image);
+    }
     req.flash("success", "Listing updated successfully!");
     res.redirect(`/listings/${id}`);
   })

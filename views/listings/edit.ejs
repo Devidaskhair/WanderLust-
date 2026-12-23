@@ -10,6 +10,7 @@
         <form
           method="POST"
           action="/listings/<%= listing._id %>?_method=PUT"
+          enctype="multipart/form-data"
           novalidate
           class="needs-validation"
         >
@@ -41,7 +42,17 @@
           </div>
 
           <div class="mb-3">
-            <label for="image" class="form-label fw-medium">Image URL</label>
+            <label for="imageFile" class="form-label fw-medium">Replace image (from your device)</label>
+            <input
+              id="imageFile"
+              name="imageFile"
+              type="file"
+              accept="image/*"
+              class="form-control"
+            >
+          </div>
+          <div class="mb-3">
+            <label for="image" class="form-label fw-medium">Or image URL</label>
             <input
               id="image"
               class="form-control"
@@ -49,6 +60,7 @@
               value="<%= listing.image %>"
               type="url"
             >
+            <div class="form-text">Uploaded files take priority over this URL.</div>
           </div>
 
           <div class="row g-3 mb-3">

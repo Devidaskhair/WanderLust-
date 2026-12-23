@@ -14,7 +14,16 @@ module.exports.listingSchema = Joi.object({
   listing: Joi.object({
     title: Joi.string().trim().min(2).max(120).required(),
     description: Joi.string().trim().min(5).max(2000).required(),
-    image: Joi.string().trim().uri().allow("").optional(),
+    image: Joi.string()
+      .trim()
+      .allow("")
+      .optional()
+      .custom((value, helpers) => {
+        if (!value || /^https?:\/\/\S+$/.test(value) || /^\/(uploads|images)\/\S+$/.test(value)) {
+          return value;
+        }
+        return helpers.error("any.invalid");
+      }),
     price: Joi.number().min(0).required(),
     country: Joi.string().trim().min(2).max(80).required(),
     location: Joi.string().trim().min(2).max(120).required(),
